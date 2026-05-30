@@ -14,3 +14,20 @@ export function authMiddleware(req, res, next) {
     return fail(res, "Invalid token", 401);
   }
 }
+
+export function adminMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return fail(res, "Unauthorized", 401);
+  }
+
+  try {
+    req.user = verifyAccessToken(authHeader.slice(7));
+    if (req.user.role !== "admin") {
+      return fail(res, "Forbidden: admin access required", 403);
+    }
+    return next();
+  } catch {
+    return fail(res, "Invalid token", 401);
+  }
+}

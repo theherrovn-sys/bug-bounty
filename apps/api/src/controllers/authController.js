@@ -22,6 +22,10 @@ export async function oauthCallback(req, res) {
 }
 
 export async function refresh(req, res) {
-  const result = await refreshToken();
+  const { refreshToken: token } = req.body;
+  if (!token) {
+    return ok(res, { error: "Refresh token is required" }, 400);
+  }
+  const result = await refreshToken(token);
   return ok(res, result);
 }
